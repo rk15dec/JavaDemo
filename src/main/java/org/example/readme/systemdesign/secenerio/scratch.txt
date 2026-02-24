@@ -1,0 +1,72 @@
+1. If you have a slow API, how do you find the root cause of it ?
+    1. Ask 5ms or 5s ?? Is it happening for all the endpoint or single endpoint
+    2. Check Monitoring & Metrics First (Prometheus and Graphana) Check latency , throughput , error rate -> identify time is spent
+    3. Use Distributed Tracing. Trace the request end-to-end -> see which service is slow
+    4. Check database Query. Look for the slow queries , missing indexes , N+1 problem
+    5. Check External Dependencies -> Third party APIs or downstream service might be slow
+    6. Low cache hits -> DB is overloaded
+    7. Network / Load Balancer
+        Check: Latency before hitting app? , SSL handshake delay? , DNS resolution delay?
+        Use: curl -v , Postman timing , APM traces
+
+2. Diference between Rate Limiter and Throttling
+    Rate Limiter:
+        Rate limiting controls how many requests are allowed in a given time window.
+    Throttling:
+        Throttling slows down request processing instead of rejecting immediately.
+3. Your API just got 1 millions hits per second - how do you survive
+    1. Load Balancer == Traffic Controller
+       Distributed incoming request across multiple servers so no machine dies. Think Nginx, AWS ELB , Cloudfare
+    2. Horizontal Scaling == Add more server
+       If traffic increses, add more machines, not CPU. Use Docker and Kubernetes to auto-scale.
+    3. Caching == Don't hit DB again and again
+       Use Redis or Memcached , 80% + traffic served instantly
+    4. Database Scaling == Break it Down
+       Sharding -> Split DB by region/users
+       Replication -> Read from multiple DB copies
+       Read/Write seperation for speed
+    5. Message Queues == Don't Process Immediately
+       Put heavy task in a queue -> process later. use kafka , rabbitMQ, SQS
+    6. CDN == Serve Static Files Near the User
+       Images , JS, CSS served from nearby network
+       Cloudfare, Akamai, AWS CloudFront
+    7. Rate Limiting
+
+4. Why double payment doesn't happen if you double tap on the payment button ?
+   1. Idempotency Key : An idempotency key is a unique key sent with the payment request.
+   2. Transaction + Locking
+      Row-level locking
+      SELECT FOR UPDATE
+      Optimistic locking (version column)
+   3. Frontend Protection (First Layer)
+
+5. Every Morning at 9 AM , 10K user log in. By 9:01 AM , your database is on fire. How real system survive this ?
+    1. Login Spike is a concurrency Problem, Not Just Traffic
+      10K users are real, but they hit at the same second.
+      DB sees brust reads and write (auth, session, logs)
+      Even a healthy traffic can choke on sudden concurrency
+      Result: slow logins, timeouts, cascading failures
+    2. Cache is your first line of Defence (Redis)
+      Cache user auth and profile data
+      Serve 80-90% logins without touching DB
+      DB is used only on cache miss
+      DB load drops instantly durig peak login time
+    3. Token-Based Auth Eliminates Repeated DB hits
+    4. Rate Limiting Protects Against Retry Storms -> Prevent abuse or bot spikes.
+    5. Connection Pooling Prevents DB Exhasution
+    6. Async Processing for non-Critical Login tasks
+    7. Horizontal Scaling (App Layer)
+    8. Read Replicas [Primary DB (writes) , Replica DB (reads)]
+
+6. How Amazon/Flipkart manages 500 Crores request
+    1. Horizontal Scaling
+    2. Load Balancer
+    3. DB Sharding
+    4. Caching
+    5. Queues
+    6. CDN
+    7. Rate Limiting
+
+7. Horizontal Scaling vs Vertical Scaling
+   Horizontal Scaling -> Multiple Instance
+   Vertical Scaling -> Increase capacity of server i.e RAM , CPU , Disk

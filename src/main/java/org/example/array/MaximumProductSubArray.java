@@ -1,0 +1,29 @@
+package org.example.array;
+
+public class MaximumProductSubArray {
+    public static void main(String[] args) {
+        int[] arr = {2, 3, -2, 4};
+        int maxProduct = findMaxProductSubArray(arr);
+        System.out.println("Maximum product subarray: " + maxProduct);
+    }
+
+    private static int findMaxProductSubArray(int[] nums) {
+        int min = nums[0];
+        int max = nums[0];
+        int ans = nums[0];
+
+        for(int i = 1 ; i <nums.length ; i++){
+            if(nums[i] < 0){
+                int temp = max;
+                max = min;
+                min = temp;
+            }
+
+            min = Math.min(nums[i] , min * nums[i]);
+            max = Math.max(nums[i] , max * nums[i]);
+            ans = Math.max(ans, max);
+
+        }
+        return ans;
+    }
+}
